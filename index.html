@@ -3,54 +3,35 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AULAKH AI TRADER</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;
- background:#080808;color:white;
- font-family:Arial,sans-serif;
-}
-header{text-align:center;padding:20px 0}
-h1{color:gold;font-size:27px}
-.sub{color:#aaa}
-.card{
- background:#171717;
- border:1px solid #9e802c;
- border-radius:15px;
- padding:18px;margin:15px 0;
-}
-h2{color:gold;font-size:19px}
-.price{color:#00e676;font-size:25px}
-button{
- background:gold;color:black;
- border:0;border-radius:8px;
- padding:13px 20px;font-weight:bold;
-}
-input{
- background:#292929;color:white;
- border:1px solid gold;
- padding:12px;border-radius:8px;
- width:100%;margin:10px 0;
-}
-footer{text-align:center;color:#777;padding:20px}
+body{margin:0;padding:16px;background:#080808;color:white;font-family:Arial}
+header{text-align:center;padding:20px}
+h1{color:gold}
+.card{background:#171717;border:1px solid #a78b35;border-radius:16px;padding:20px;margin:16px 0}
+h2{color:gold}
+.price{font-size:27px;color:#00e676}
+button{background:gold;color:black;border:0;border-radius:9px;padding:13px 18px;font-weight:bold;cursor:pointer;margin:5px 0}
+input{width:100%;padding:14px;background:#292929;border:1px solid gold;border-radius:9px;color:white;margin:10px 0}
+#chat{background:#090909;border-radius:10px;padding:12px;min-height:130px;max-height:300px;overflow:auto}
+.msg{padding:10px;margin:8px 0;border-radius:8px;background:#202020;overflow-wrap:anywhere}
+.small{color:#aaa;font-size:13px}
 </style>
 </head>
-
 <body>
 
 <header>
 <h1>👑 AULAKH AI TRADER</h1>
-<p class="sub">FOREX • CRYPTO • AI ANALYSIS</p>
+<p>FOREX • CRYPTO • AI EDUCATION</p>
 </header>
 
 <div class="card">
-<h2>Demo Account</h2>
+<h2>💰 Demo Account</h2>
 <p>Virtual Balance</p>
 <div class="price">$10,000.00</div>
-<p class="sub">Practice only – No real money</p>
+<p class="small">Practice only – No real money</p>
 </div>
 
 <div class="card">
@@ -60,63 +41,126 @@ footer{text-align:center;color:#777;padding:20px}
 <hr>
 <p>Ethereum (ETH)</p>
 <div class="price" id="eth">Loading...</div>
-<p id="status" class="sub"></p>
+<p class="small" id="status">Connecting...</p>
+<button onclick="loadPrices()">Refresh Prices</button>
 </div>
 
 <div class="card">
-<h2>🤖 AI Assistant</h2>
-<p>Educational market information</p>
-<button onclick="analyze()">Analyze Market</button>
-<p id="result">Press Analyze to start.</p>
+<h2>🌍 Forex Learning</h2>
+<p>EUR/USD – Currency pair</p>
+<p>GBP/USD – Currency pair</p>
+<p>XAU/USD – Gold price pair</p>
+<p class="small">Live Forex rates are not connected.</p>
 </div>
 
 <div class="card">
-<h2>💰 Demo Calculator</h2>
-<input id="amount" type="number"
-placeholder="Enter virtual amount">
+<h2>🤖 AULAKH AI ASSISTANT</h2>
+<p>Ask me about Forex, Crypto and Trading.</p>
+
+<div id="chat">
+<div class="msg"><b>AI:</b> Hello! Welcome to AULAKH AI. Ask me a trading education question.</div>
+</div>
+
+<input id="question" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">Send Message</button>
+<button onclick="clearChat()">Clear Chat</button>
+<p class="small">Educational assistant – Not a real trading signal service.</p>
+</div>
+
+<div class="card">
+<h2>🧮 Demo Calculator</h2>
+<input id="amount" type="number" placeholder="Enter virtual amount">
 <button onclick="calculate()">Calculate</button>
 <p id="output"></p>
 </div>
 
-<footer>
+<footer class="small" style="text-align:center;padding:20px">
 AULAKH AI TRADER © 2026
 <br>Educational Demo Only
 </footer>
 
 <script>
 async function loadPrices(){
+ const status=document.getElementById("status");
+ status.innerText="Loading prices...";
  try{
-  const response=await fetch(
-  'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd'
-  );
-  if(!response.ok) throw new Error();
-  const data=await response.json();
-  document.getElementById('btc').innerText=
-  '$'+data.bitcoin.usd.toLocaleString();
-  document.getElementById('eth').innerText=
-  '$'+data.ethereum.usd.toLocaleString();
-  document.getElementById('status').innerText=
-  'Prices retrieved from CoinGecko';
+  const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd");
+  if(!r.ok)throw Error("Unavailable");
+  const d=await r.json();
+  document.getElementById("btc").innerText="$"+d.bitcoin.usd.toLocaleString();
+  document.getElementById("eth").innerText="$"+d.ethereum.usd.toLocaleString();
+  status.innerText="Prices from CoinGecko";
  }catch(e){
-  document.getElementById('status').innerText=
-  'Prices unavailable. Try again later.';
+  status.innerText="Prices unavailable. Try again later.";
  }
 }
 
-function analyze(){
- document.getElementById('result').innerText=
- 'AI analysis is not connected yet. This is an educational demo, not a trading signal.';
+function sendMessage(){
+ const input=document.getElementById("question");
+ const chat=document.getElementById("chat");
+ const q=input.value.trim();
+ if(!q)return;
+
+ const lower=q.toLowerCase();
+ let answer="I can explain Forex, Crypto, Bitcoin, Ethereum, Candlesticks and risk management. Please ask a specific question.";
+
+ if(lower.includes("hello")||lower.includes("hi"))
+ answer="Hello! Welcome to AULAKH AI TRADER. How can I help you learn?";
+
+ else if(lower.includes("forex"))
+ answer="Forex is a market where currencies are exchanged. EUR/USD is an example of a currency pair.";
+
+ else if(lower.includes("bitcoin"))
+ answer="Bitcoin is a digital cryptocurrency that operates on a decentralized network.";
+
+ else if(lower.includes("crypto"))
+ answer="Cryptocurrency is a digital asset. Its prices can change quickly and losses are possible.";
+
+ else if(lower.includes("ethereum"))
+ answer="Ethereum is a blockchain network. ETH is its native cryptocurrency.";
+
+ else if(lower.includes("gold"))
+ answer="XAU/USD represents gold priced in US dollars. Its price can fluctuate.";
+
+ else if(lower.includes("candlestick"))
+ answer="A candlestick shows open, high, low and close prices during a selected time period.";
+
+ else if(lower.includes("buy")||lower.includes("sell"))
+ answer="I cannot provide a reliable live Buy/Sell signal. Learn market analysis using a demo account first.";
+
+ else if(lower.includes("risk"))
+ answer="Risk management means understanding possible losses before making a trading decision.";
+
+ else if(lower.includes("demo"))
+ answer="Demo trading uses virtual money to practise without risking real funds.";
+
+ const user=document.createElement("div");
+ user.className="msg";
+ user.textContent="You: "+q;
+ chat.appendChild(user);
+
+ const bot=document.createElement("div");
+ bot.className="msg";
+ bot.textContent="AI: "+answer;
+ chat.appendChild(bot);
+
+ chat.scrollTop=chat.scrollHeight;
+ input.value="";
+}
+
+function clearChat(){
+ document.getElementById("chat").innerHTML=
+ '<div class="msg">AI: Chat cleared. Ask me a question!</div>';
 }
 
 function calculate(){
- let amount=Number(document.getElementById('amount').value);
- if(amount<=0 || !Number.isFinite(amount)){
-  document.getElementById('output').innerText=
-  'Enter a valid virtual amount.';
+ const amount=Number(document.getElementById("amount").value);
+ const out=document.getElementById("output");
+ if(!Number.isFinite(amount)||amount<=0){
+  out.innerText="Enter a valid amount.";
   return;
  }
- document.getElementById('output').innerText=
- 'Your virtual amount is $'+amount.toFixed(2);
+ out.innerText="Virtual amount: $"+amount.toFixed(2);
 }
 
 loadPrices();
